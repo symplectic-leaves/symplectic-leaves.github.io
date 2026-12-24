@@ -80,7 +80,7 @@ footer { background: var(--deep); color: #fff; padding: 34px 0; font-size: 17px;
 .home main, .home .row { position: relative; } .home .side, .home .row > ul, .home .row > ol, .home .row > p, .home .row > div { position: relative; }
 .foliation { position: absolute; z-index: -1; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); -webkit-mask-image: linear-gradient(90deg, #000 6%, rgba(0, 0, 0, .28) 34%, rgba(0, 0, 0, .28) 74%, #000 96%); mask-image: linear-gradient(90deg, #000 6%, rgba(0, 0, 0, .28) 34%, rgba(0, 0, 0, .28) 74%, #000 96%); }
 .home main { z-index: 0; }
-.chalk { position: absolute; left: max(40px, calc(50vw - 600px)); top: 82px; width: min(39vw, 570px); color: var(--leaf2); opacity: .62; }
+.chalk { position: absolute; left: max(40px, calc(50vw - 600px)); top: 84px; width: min(35vw, 485px); color: var(--leaf2); opacity: .62; }
 .stacks { width: 250px; margin-top: 30px; } .sphere { width: 300px; margin-top: 26px; } .lam { width: 272px; margin-top: 18px; } .quiver { width: 270px; margin-top: 28px; }
 .home .row > .edge { position: absolute; top: 0; left: 1024px; width: calc(50vw - 460px); max-width: 340px; } .edge .irr, .edge .Xa { margin: 8px auto 26px; width: 78%; } .edge .Xa { width: 66%; margin-bottom: 0; }
 .home .row-writing .posts { max-width: 640px; }
