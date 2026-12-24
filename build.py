@@ -412,7 +412,7 @@ def build(out):
     body += row("Software", "software/", "Free programs for mathematicians.", '<ul class="tools">' + "".join(
         f'<li><a href="{t.get("open") or t["code"]}">{esc(t["name"])}</a><p>{esc(t["text"])}</p></li>' for t in tools) + "</ul>")
     body += row("Podcast", "podcast/", "", "<div>" + ("".join(f'<p><a href="podcast/#{e["slug"]}">{esc(e["title"])}</a> {esc(e.get("description", ""))}</p>' for e in episodes[:2]) or f'<p>{esc(c["podcast_soon"].strip())}</p>') + "</div>")
-    body += row("Gallery", "gallery/", "", photo_grid(photos[:6], "") if photos else f'<p>{esc(c["gallery_soon"].strip())}</p>')
+    body += row("Gallery", "gallery/", "", photo_grid(photos[:6], "") if photos else "")
     if photos:
         body += '<script src="static/gallery.js"></script>'
     site.page("index.html", "", body, hero=hero, data=[{"@type": "Blog", "name": c["title"], "url": c["url"], "description": c["description"], "author": site.person(), "inLanguage": "en"}])
@@ -459,8 +459,6 @@ def build(out):
         if len(seasons) > 1:
             body += '<div class="filter" role="group" aria-label="Season"><button data-s="" aria-pressed="true">All</button>' + "".join(f'<button data-s="{s}" aria-pressed="false">{s.capitalize()}</button>' for s in seasons) + "</div>"
         body += photo_grid(photos, "../") + '<script src="../static/gallery.js"></script>'
-    else:
-        body += f'<p>{esc(c["gallery_soon"].strip())}</p>'
     site.page("gallery/index.html", "Gallery", body, "gallery/", f'Photographs of Sherbrooke in every season, by {c["author"]}.', image=f"photos/{photos[0]['name']}-large.jpg" if photos else "", shape=0)
 
     site.page("404.html", "Page not found", f'<p>The address may have changed. <a href="{c["url"]}">Go to the first page</a> or look in the <a href="{c["url"]}guides/">guides</a>.</p>')
