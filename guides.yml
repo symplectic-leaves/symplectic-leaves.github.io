@@ -1,0 +1,22 @@
+# The learning paths of the guides page, in order. Each line under "guides" is the name of a file in the folder guides.
+- title: Applying for a PhD abroad
+  text: From the first search to a funded offer.
+  guides: [finding-a-phd-abroad, contacting-a-professor, choosing-a-supervisor, phd-application-documents, funding-and-scholarships]
+- title: Starting your PhD
+  text: "The habits of the first year: expectations, reading, working on a problem."
+  guides: [managing-your-phd, phd-expectations, reading-a-paper, skimming-a-paper, tools-for-papers, writing-a-literature-review, research-methodology, research-taste]
+- title: Writing your first paper
+  text: From the anatomy of a paper to the last revision.
+  guides: [first-paper-in-english, writing-the-abstract, writing-the-introduction, presenting-results, revising-paragraphs, writing-with-a-voice, academic-phrasebook]
+- title: Getting it published
+  text: The preprint, the journal, the referees and the talk.
+  guides: [posting-on-arxiv, choosing-a-journal, submission-and-peer-review, understanding-peer-review, giving-a-research-talk, conferences-and-networking]
+- title: Finishing and moving on
+  text: The thesis, the academic market and the postdoc.
+  guides: [writing-the-thesis, academic-career, postdoc-applications, collaboration-and-authorship, becoming-a-good-writer]
+- title: Thinking about science
+  text: What justifies a theory, what it tells us, and how research really advances.
+  guides: [how-science-justifies, are-theories-true, strong-link-science, research-notebooks]
+- title: Taking care of your mind
+  text: Mental health, self-doubt, focus and rest during research.
+  guides: [mental-health-phd, impostor-feelings, focus-rest-incubation]

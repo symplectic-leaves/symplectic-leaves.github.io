@@ -1,0 +1,33 @@
+# The software page. One block for each program.
+- name: VanovaTikZSketch
+  group: Figures
+  image: vanovatikzsketch.jpg
+  text: Draw quivers, commutative diagrams, surfaces, posters and geometric figures in the browser, by hand or from templates, and get clean TikZ code.
+  open: https://yassine-aitmohamed.github.io/VanovaTikZSketch/
+  code: https://github.com/yassine-aitmohamed/VanovaTikZSketch
+- name: VanoLib
+  group: Reading
+  image: vanolib.jpg
+  text: Every arXiv paper, in all categories, updated every day. Search, read and annotate in the browser.
+  open: https://vanolib.github.io/
+  code: https://github.com/vanolib/vanolib.github.io
+- name: VanoLib Reader
+  group: Reading
+  image: vanolib-reader.jpg
+  text: A PDF reader for papers, as a browser extension. Click a citation to see the reference, and the exact statement it points to.
+  code: https://github.com/yassine-aitmohamed/vanolib-extension
+- name: VanoLeaf
+  group: Writing
+  image: vanoleaf.jpg
+  text: A LaTeX editor that runs on your own computer, with source and PDF side by side and no compile timeout.
+  code: https://github.com/yassine-aitmohamed/VanoLeaf-LaTeX-Editor
+- name: VanoShelf
+  group: Writing
+  image: vanoshelf.jpg
+  text: A Chrome extension for Overleaf that sorts projects into fields, hides projects and blurs titles.
+  code: https://github.com/yassine-aitmohamed/VanoShelf
+- name: VanoAtlas
+  group: Organizing
+  image: vanoatlas.jpg
+  text: A simple app to organize research on your own computer, with projects, tasks, meetings, planning and notes.
+  code: https://github.com/yassine-aitmohamed/VanoAtlas-App

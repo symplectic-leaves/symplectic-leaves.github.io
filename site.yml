@@ -1,0 +1,19 @@
+# The title and the texts of the site. Change a line here and the whole site follows.
+title: Symplectic Leaves
+author: Yassine Ait Mohamed
+url: https://symplectic-leaves.github.io/
+academic: https://yassine-aitmohamed.github.io/
+tagline: Guides for research, free software and mathematics
+description: Practical guides on reading papers, writing them, publishing and doing a PhD, free software for mathematicians, a podcast and photographs, by Yassine Ait Mohamed.
+intro: >
+  Guides for people who start in research, the software I develop, texts, a podcast in preparation
+  and photographs of Sherbrooke, by Yassine Ait Mohamed, PhD candidate in mathematics.
+guides_intro: >
+  How to read a paper, write one in clear English, choose a journal, answer referees, find a PhD or a postdoc,
+  and keep a healthy mind while doing it. Each guide has a diagram and most have a checklist.
+podcast_soon: >
+  The podcast is in preparation. The first episodes will come here in the next months.
+writing_soon: >
+  The first texts will come here soon.
+gallery_soon: >
+  The first photographs, of autumn and winter in Sherbrooke, will come here soon.
