@@ -73,3 +73,22 @@ footer { background: var(--deep); color: #fff; padding: 34px 0; font-size: 17px;
 }
 @media print { header, footer, aside, .scene, .next, .checker, .find { display: none !important; } .band { background: none; color: #000; min-height: 0; } .band .wide { padding: 0 0 12px; } body { display: block; background: #fff; font-size: 11pt; } .text { font-size: 11pt; line-height: 1.4; } .reading { display: block; } main { padding: 0 !important; } .text figure img { max-height: 11cm; width: auto; } .text h2 { margin: 14pt 0 6pt; font-size: 15pt; break-after: avoid; } }
 .scene-box { position: relative; height: 460px; margin: 0 0 20px; background: linear-gradient(168deg, var(--deep) 30%, var(--deep2)); }
+
+/* home page: formulas and figures of the papers, in the colours of the season */
+.fig { display: block; pointer-events: none; } .drawn, .edge { pointer-events: none; }
+.home { overflow-x: clip; background: linear-gradient(90deg, color-mix(in srgb, var(--leaf2) 62%, var(--page)), var(--page) 34%, var(--page) 70%, color-mix(in srgb, var(--leaf3) 42%, var(--page))); }
+.home main, .home .row { position: relative; } .home .side, .home .row > ul, .home .row > ol, .home .row > p, .home .row > div { position: relative; }
+.foliation { position: absolute; z-index: -1; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); -webkit-mask-image: linear-gradient(90deg, #000 6%, rgba(0, 0, 0, .28) 34%, rgba(0, 0, 0, .28) 74%, #000 96%); mask-image: linear-gradient(90deg, #000 6%, rgba(0, 0, 0, .28) 34%, rgba(0, 0, 0, .28) 74%, #000 96%); }
+.home main { z-index: 0; }
+.chalk { position: absolute; left: max(40px, calc(50vw - 600px)); top: 82px; width: min(39vw, 570px); color: var(--leaf2); opacity: .62; }
+.stacks { width: 250px; margin-top: 30px; } .sphere { width: 300px; margin-top: 26px; } .lam { width: 272px; margin-top: 18px; } .quiver { width: 270px; margin-top: 28px; }
+.home .row > .edge { position: absolute; top: 0; left: 1024px; width: calc(50vw - 460px); max-width: 340px; } .edge .irr, .edge .Xa { margin: 8px auto 26px; width: 78%; } .edge .Xa { width: 66%; margin-bottom: 0; }
+.home .row-writing .posts { max-width: 640px; }
+@media (max-width: 1380px) { .edge { display: none; } }
+@media (max-height: 719px), (max-width: 1040px) { .chalk { display: none; } }
+@media (max-width: 1040px) {
+  .drawn .stacks, .drawn .lam { display: none; }
+  .home main { overflow-x: clip; } .home .side { position: static; } .drawn { position: absolute; z-index: -1; right: -70px; top: 0; opacity: .3; } .drawn .fig { margin: 0; }
+  .foliation { opacity: .6; }
+}
+@media print { .fig { display: none; } }
