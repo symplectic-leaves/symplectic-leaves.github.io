@@ -238,12 +238,20 @@ class Site:
 </body>
 </html>
 """
-        doc = re.sub(r'((?:href|src)="[^"]*static/[\w-]+\.(?:css|js))(")', stamp, doc)
+        doc = re.sub(r'((?:href|src)="[^"]*static/(?:[\w-]+\.(?:css|js)|figures\.svg))(["#])', stamp, doc)
         f = self.out / path
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(doc, encoding="utf-8")
         if path != "404.html":
             self.paths.append((address, changed))
+
+
+FIGURES = {"chalk": "0 0 706 220", "foliation": "0 0 1920 1920", "stacks": "0 -24 540 200", "sphere": "0 0 420 370", "lam": "0 0 499 56", "torus": "0 0 530 380", "irr": "0 0 509 55", "spheres": "0 0 552 262", "Xa": "0 0 438 48", "quiver": "0 0 430 270"}
+
+
+def figure(name, up=""):
+    """A formula or a drawing of the papers, from static/figures.svg, in the colours of the season."""
+    return f'<svg class="fig {name}" viewBox="{FIGURES[name]}" aria-hidden="true"><use href="{up}static/figures.svg#{name}"/></svg>'
 
 
 def read_guides():
@@ -387,14 +395,16 @@ def build(out):
     count = sum(len(p["guides"]) for p in paths)
 
     # home
-    hero = f"""<div class="hero"><div class="scene" id="hero" data-leaves data-e="1"></div>
+    hero = f"""<div class="hero"><div class="scene" id="hero" data-leaves data-e="1"></div>{figure("chalk")}
 <div class="wide"><div class="name"><h1>{esc(c['title'])}</h1><p>{esc(c['intro'].strip())}</p></div>
 <div class="controls"><div id="shape-words" aria-live="polite"><p data-k="up">Spheres are the symplectic leaves of <i>so</i>(3)*. The light follows a free rigid body turning in space.</p><p data-k="zero" hidden>Cylinders are the leaves of <i>e</i>(2)*, the dual of the motions of the plane.</p><p data-k="down" hidden>Hyperboloids and cones are made of the leaves of <i>sl</i>(2,<b>R</b>)*.</p></div>
 <input id="shape" type="range" min="-1" max="1" step="0.01" value="1" aria-label="Value of epsilon in the bracket">
 <div class="stops"><button data-e-to="-1">Hyperboloids</button><button data-e-to="0">Cylinders</button><button data-e-to="1">Spheres</button><button id="pause">Pause</button></div>
 <p class="formula">{{<i>x</i>, <i>y</i>}} = <i>εz</i>, &ensp;{{<i>y</i>, <i>z</i>}} = <i>x</i>, &ensp;{{<i>z</i>, <i>x</i>}} = <i>y</i></p></div></div></div>"""
-    row = lambda name, link, text, content: f'<section class="row"><div class="side"><h2><a href="{link}">{name}</a></h2>{f"<p>{esc(text)}</p>" if text else ""}</div>{content}</section>'
-    body = ""
+    row = lambda name, link, text, content: f'<section class="row row-{name.lower()}"><div class="side"><h2><a href="{link}">{name}</a></h2>{f"<p>{esc(text)}</p>" if text else ""}{beside.get(name, "")}</div>{content}{edge.get(name, "")}</section>'
+    beside = {k: '<div class="drawn">' + "".join(map(figure, v)) + "</div>" for k, v in {"Guides": ["stacks"], "Writing": ["sphere", "lam"], "Software": ["quiver"]}.items()}
+    edge = {"Writing": '<div class="edge">' + "".join(map(figure, ["torus", "irr", "spheres", "Xa"])) + "</div>"}
+    body = figure("foliation").replace("<svg ", '<svg preserveAspectRatio="none" ')
     if paths:
         body += row("Guides", "guides/", c["guides_intro"].strip(), '<ul class="paths">' + "".join(f'<li><a href="guides/#{slug_of(p["title"])}">{esc(p["title"])}</a><span>{len(p["guides"])} guides</span></li>' for p in paths) + "</ul>")
     if posts:
