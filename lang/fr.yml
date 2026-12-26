@@ -1,0 +1,106 @@
+# The French version. On the left the English text of the site, on the right the French one.
+name: Français
+site:
+  tagline: Des guides pour la recherche, des logiciels libres et des mathématiques
+  description: Des guides pratiques pour lire des articles, les écrire, les publier et mener une thèse, des logiciels gratuits pour les mathématiciens, un podcast et des photographies, par Yassine Ait Mohamed.
+  intro: Des guides pour ceux qui débutent dans la recherche, les logiciels que je développe, des textes, un podcast en préparation et des photographies de Sherbrooke.
+  guides_intro: Lire un article, en rédiger un dans un anglais clair, choisir une revue, répondre aux rapporteurs, trouver une thèse ou un postdoc, et préserver son équilibre en chemin. Chaque guide contient un schéma, et la plupart une liste de points à vérifier.
+  podcast_soon: Le podcast est en préparation. Les premiers épisodes arriveront ici dans les prochains mois.
+words:
+  "title:": " :"
+  "Diagram of the guide:": "Schéma du guide :"
+  "Free programs for mathematicians: #. Draw TikZ figures, read arXiv papers, write in LaTeX and organize research.": "Des programmes gratuits pour les mathématiciens : #. Dessiner des figures TikZ, lire les articles d'arXiv, écrire en LaTeX et organiser sa recherche."
+  Podcast feed: Le flux du podcast
+  ", to follow the podcast in any application.": ", pour suivre le podcast dans n'importe quelle application."
+  Guides: Guides
+  Writing: Textes
+  Software: Logiciels
+  Podcast: Podcast
+  Gallery: Galerie
+  Skip to the text: Aller au texte
+  Main: Menu principal
+  Language: Langue
+  Research page: Page de recherche
+  Feed: Flux
+  Colours of the site: Couleurs du site
+  Winter: Hiver
+  Spring: Printemps
+  Summer: Été
+  Autumn: Automne
+  Guides for research: Guides pour la recherche
+  Find a guide: Trouver un guide
+  "referee, scholarship, abstract": "rapporteur, bourse, résumé"
+  On this page: Sur cette page
+  Open: Ouvrir
+  Code: Code
+  Pause: Pause
+  Play: Reprendre
+  Hyperboloids: Hyperboloïdes
+  Cylinders: Cylindres
+  Spheres: Sphères
+  Value of epsilon in the bracket: Valeur de epsilon dans le crochet
+  Free programs for mathematicians.: Des programmes gratuits pour les mathématiciens.
+  Free programs for mathematicians that I have developed and continue to develop.: Des programmes gratuits pour les mathématiciens, que j'ai conçus et que je continue de développer.
+  up: Les sphères sont les feuilles symplectiques de <i>so</i>(3)*. La lumière suit un solide rigide qui tourne librement dans l'espace.
+  zero: Les cylindres sont les feuilles de <i>e</i>(2)*, le dual de l'algèbre des déplacements du plan.
+  down: Les hyperboloïdes et les cônes sont formés des feuilles de <i>sl</i>(2,<b>R</b>)*.
+  untranslated: Ce guide n'est pas encore traduit. Voici le texte anglais.
+  no guide: Aucun guide ne contient ces mots. Essayez un seul mot, par exemple revue.
+  Figures: Figures
+  Reading: Lecture
+  "Writing ": Écriture
+  Organizing: Organisation
+tools:
+  VanovaTikZSketch: Dessinez des carquois, des diagrammes commutatifs, des surfaces, des affiches et des figures géométriques dans le navigateur, à la main ou à partir de modèles, et récupérez un code TikZ propre.
+  VanoLib: Tous les articles d'arXiv, dans toutes les catégories, mis à jour chaque jour. Cherchez, lisez et annotez dans le navigateur.
+  VanoLib Reader: Un lecteur de PDF pour les articles, sous forme d'extension de navigateur. Un clic sur une citation affiche la référence et l'énoncé exact auquel elle renvoie.
+  VanoLeaf: Un éditeur LaTeX qui tourne sur votre propre ordinateur, avec le source et le PDF côte à côte, sans limite de temps de compilation.
+  VanoShelf: Une extension Chrome pour Overleaf qui classe les projets par domaine, masque ceux que vous voulez et floute les titres.
+  VanoAtlas: Une application simple pour organiser sa recherche sur son propre ordinateur, avec projets, tâches, réunions, planification et notes.
+paths:
+  Applying for a PhD abroad: [Candidater à une thèse à l'étranger, De la première recherche à une offre financée.]
+  Starting your PhD: [Commencer sa thèse, "Les habitudes de la première année : les attentes, la lecture, le travail sur un problème."]
+  Writing your first paper: [Écrire son premier article, De l'anatomie d'un article à la dernière relecture.]
+  Getting it published: [Publier son article, "La prépublication, la revue, les rapporteurs et l'exposé."]
+  Finishing and moving on: [Terminer et passer à la suite, "Le manuscrit de thèse, le marché académique et le postdoc."]
+  Thinking about science: [Réfléchir à la science, "Ce qui justifie une théorie, ce qu'elle nous apprend, et comment la recherche avance vraiment."]
+  Taking care of your mind: [Prendre soin de soi, "Santé mentale, doute, concentration et repos pendant la recherche."]
+guides:
+  finding-a-phd-abroad: [Trouver une thèse à l'étranger, "Comment fonctionne l'admission en doctorat dans les principaux pays, où sont annoncés les postes financés, et un plan sur douze mois, de la première recherche au premier jour dans un nouveau pays."]
+  contacting-a-professor: [Écrire à un professeur, "Comment rédiger le premier courriel à un futur directeur de thèse ou à un collaborateur, que joindre, quand relancer, et les erreurs qui envoient un message droit aux archives."]
+  choosing-a-supervisor: [Choisir son directeur de thèse, "Le directeur compte plus que le nom de l'université. Ce qu'il faut regarder, les questions à poser, comment parler à ses doctorants actuels, et les signaux à prendre au sérieux."]
+  phd-application-documents: [Le dossier de candidature en thèse, "Le CV académique, la lettre de motivation, le projet de recherche, les lettres de recommandation et l'entretien. À quoi sert chaque pièce, et comment la rendre précise."]
+  funding-and-scholarships: [Financer sa thèse et trouver une bourse, "Ne commencez jamais une thèse sans financement. Les types de financement qui existent, les principaux programmes nationaux et internationaux, et comment faire ressortir un dossier de bourse."]
+  managing-your-phd: [Bien mener sa thèse, "Un plan année par année, comment travailler avec son directeur, tenir un journal de recherche, réagir quand on est bloqué, protéger sa santé et finir à temps."]
+  phd-expectations: [Ce qu'une thèse attend de vous, "Les règles non écrites du doctorat. Prendre son projet en main, apporter des questions plutôt que des réponses, se demander si un problème vaut la peine d'être résolu, et mettre les attentes au clair avec son directeur."]
+  reading-a-paper: [Comment lire un article de recherche, "Une méthode en trois lectures, une carte des résultats et une fiche d'une page. Lisez pour savoir ce que l'article démontre et comment, et non ligne à ligne depuis la première page."]
+  skimming-a-paper: [Parcourir un article en vingt minutes, "On ne peut pas tout lire en entier. Lisez les quelques paragraphes qui portent le récit, puis les figures et les phrases clés, et décidez en vingt minutes si l'article mérite une lecture approfondie."]
+  tools-for-papers: ["Des outils pour trouver, lire et classer les articles", "Où chercher, comment suivre les nouveautés, comment lire un PDF efficacement, et comment tenir une bibliothèque encore utilisable dans cinq ans."]
+  writing-a-literature-review: [Rédiger un état de l'art, "Comment explorer la littérature avec méthode, organiser ses lectures et écrire une synthèse qui compare des idées au lieu d'énumérer des articles. Utile pour un chapitre de thèse, un article de synthèse ou les préliminaires d'un article."]
+  research-methodology: ["Une méthode de recherche, de la première idée à la prépublication", "Choisir un problème, travailler sur des exemples, discuter la stratégie avant de rédiger les preuves, vérifier l'originalité, tenir un journal et écrire à d'autres chercheurs au sujet de leurs travaux."]
+  research-taste: [Progresser en recherche, "La recherche est un ensemble de compétences qui s'exercent. Choisissez vos propres problèmes, formez votre goût en faisant des prédictions, lisez au-delà des articles à la mode, notez tout, raccourcissez le chemin entre l'idée et l'essai, et entourez-vous de gens qui vous disent la vérité."]
+  first-paper-in-english: [Écrire son premier article en anglais, "L'anatomie d'un article de recherche, l'ordre dans lequel l'écrire, et les habitudes de phrase qui rendent la prose académique anglaise claire, même quand l'anglais n'est pas votre langue maternelle."]
+  writing-the-abstract: [Rédiger le résumé, "Un résumé est une annonce courte et exacte de l'article. Commencez par ce que vous démontrez, donnez toutes les contributions principales, employez des verbes forts et laissez les symboles de côté."]
+  writing-the-introduction: ["Rédiger l'introduction, la motivation et la contribution", "Une introduction raconte une brève histoire. D'où vient le problème, pourquoi il compte, ce qui manquait et ce que l'article apporte, avec les résultats principaux énoncés tôt et les preuves gardées pour la suite."]
+  presenting-results: [Présenter les résultats et les preuves, "Comment organiser les sections, choisir entre théorème, proposition et lemme, écrire des preuves qui se lisent comme de la prose, mettre en page les équations et garder un source LaTeX propre."]
+  revising-paragraphs: ["Réviser un paragraphe, étape par étape", "Une méthode pour réviser un paragraphe sans perdre sa voix. Vérifiez d'abord le contenu, puis la structure, puis les phrases, puis les mots. Ne touchez ni à vos notations ni à votre plan."]
+  writing-with-a-voice: [Ce que les articles anciens nous apprennent sur l'écriture, "Les articles d'il y a un siècle étaient souvent plus faciles à lire que ceux d'aujourd'hui. Gardez la précision moderne et reprenez ce que les anciens faisaient bien. Dites pourquoi vous avez fait ce travail, donnez une seule idée principale, et avouez honnêtement ce que vous ne savez pas."]
+  academic-phrasebook: [Le recueil de phrases académiques, "Des phrases anglaises réutilisables pour chaque partie d'un article, classées par fonction. Annoncer un résultat, définir, comparer aux travaux antérieurs, structurer une preuve, nuancer et conclure."]
+  posting-on-arxiv: [Déposer une prépublication sur arXiv, "Comment préparer, déposer et mettre à jour une prépublication sur arXiv. Compte et parrainage, choix des catégories, licences, source TeX, versions, et lien avec la soumission à une revue."]
+  choosing-a-journal: [Choisir une revue, "D'abord la thématique, ensuite le niveau, puis l'éditeur. Ce que signifient vraiment Q1 et Q2, comment lire un comité éditorial, comment reconnaître une revue prédatrice et comment dresser une liste de cibles réaliste."]
+  submission-and-peer-review: ["Soumission, lettre à l'éditeur et évaluation", "Ce qu'il faut vérifier avant de soumettre, comment écrire une courte lettre d'accompagnement, ce qui se passe pendant l'évaluation, et comment répondre aux rapporteurs point par point. Et aussi comment rédiger soi-même un rapport."]
+  understanding-peer-review: [Comprendre l'évaluation par les pairs, "À quoi elle sert, d'où elle vient, ce qu'elle fait bien et ce qu'elle ne fait pas. En connaître les limites aide à écrire des articles qui la passent, à lire les rapports avec calme et à évaluer soi-même avec équité."]
+  giving-a-research-talk: [Donner un exposé de recherche, "Comment préparer, construire et donner un exposé. Connaître son public, suivre une structure en trois parties, faire des diapositives ou un tableau clairs, répéter, et répondre aux questions."]
+  conferences-and-networking: [Colloques et rencontres, "Comment choisir ses colloques, demander un financement de voyage, préparer un court exposé ou une affiche, parler à des chercheurs confirmés et transformer une rencontre en relation durable."]
+  writing-the-thesis: [Rédiger la thèse, "Comment faire de ses articles et de ses notes une thèse cohérente. La structure, l'introduction générale, les chapitres tirés d'articles, le calendrier de rédaction, le travail avec le jury et la préparation de la soutenance."]
+  academic-career: [Construire une carrière académique, "Peu de docteurs obtiennent un poste permanent à l'université. Les comités de recrutement jugent sur des preuves, non sur un potentiel. Sachez lesquelles ils cherchent, terminez vos projets, anticipez les manques de votre dossier, et décidez en connaissance de cause si vous voulez jouer."]
+  postdoc-applications: [Candidater à un postdoc, "Le marché des postdocs suit un calendrier annuel. Où les postes sont annoncés, que mettre dans le projet de recherche, comment gérer les lettres et comment comparer des offres."]
+  collaboration-and-authorship: [Collaborer et signer à plusieurs, "Comment lancer et mener une collaboration, partager le travail équitablement, décider de l'ordre des auteurs et éviter les conflits les plus courants. Avec les usages des mathématiques et d'autres disciplines."]
+  becoming-a-good-writer: [Devenir un bon rédacteur scientifique, "Bien écrire est une habitude, pas un don. Lisez en regardant le style, tenez un recueil de phrases, écrivez chaque jour, demandez des avis et révisez par passes successives. Un entraînement concret pour ceux qui écrivent dans une langue seconde."]
+  how-science-justifies: [Comment la science justifie ce qu'elle affirme, "La réfutation est la philosophie préférée des scientifiques, mais ce n'est pas ainsi que la science fonctionne. Les théories sont testées avec des hypothèses auxiliaires, étayées par degrés, et remplacées au fil de longs programmes. Les mathématiques y ajoutent leur propre chemin, des exemples et des conjectures jusqu'aux preuves."]
+  are-theories-true: ["Nos meilleures théories sont-elles vraies ?", "Les théories scientifiques prédisent avec une précision étonnante, et pourtant l'histoire est pleine de théories efficaces qui se sont révélées fausses. Le réalisme structural propose une issue. Une théorie peut se tromper sur ce qui existe et dire vrai sur la structure mathématique du monde."]
+  strong-link-science: [La science avance par ses maillons forts, "Dans certains problèmes, ce sont les pires éléments qui décident du résultat. Dans d'autres, seuls les meilleurs comptent. La science est surtout du second type, et la voir ainsi change la façon de choisir ses problèmes, de juger le travail des autres et de conduire sa carrière."]
+  research-notebooks: ["Penser sur le papier : les cahiers de recherche", "Les articles publiés cachent la façon dont la recherche s'est faite. Les cahiers la conservent. Du Waste Book de Newton aux journaux numérotés de Faraday, les grands expérimentateurs pensaient sur le papier. Voici ce qu'ils faisaient, et une pratique simple pour votre propre recherche."]
+  mental-health-phd: [La santé mentale pendant la thèse, "La dépression et l'anxiété sont fréquentes chez les doctorants, et une grande part du risque vient de l'organisation du travail. Connaissez les faits, repérez tôt les signes d'alerte, protégez ce qui vous aide, et demandez de l'aide avant que la situation ne devienne grave."]
+  impostor-feelings: [Le sentiment d'imposture dans la recherche, "Beaucoup de chercheurs se sentent comme des imposteurs bientôt démasqués, malgré des preuves claires de leur compétence. Ce sentiment est courant, ce n'est pas un diagnostic, et on peut apprendre à vivre avec. Séparez ce que vous ressentez des faits, gardez une trace de ce que vous avez accompli, et parlez-en."]
+  focus-rest-incubation: ["Concentration, repos et travail inconscient de la recherche", "Les problèmes difficiles se résolvent par alternance. Un travail concentré, puis un pas en arrière pendant que l'esprit continue, puis une idée nouvelle. Protégez vos moments de concentration, acceptez que votre temps soit limité, faites de vraies pauses et laissez la nuit agir sur les problèmes difficiles."]
