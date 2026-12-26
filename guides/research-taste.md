@@ -8,7 +8,7 @@ Nobody teaches research directly. You receive a problem, a desk and the instruct
 
 ## Choose your own problems {#choose-your-own-problems}
 
-The physicist Richard Hamming liked to ask colleagues what the important problems of their field were, and then why they were not working on them. The question is uncomfortable because most of us do not choose our problems. We absorb them from a supervisor, a famous group or the paper everyone is discussing.
+The mathematician Richard Hamming liked to ask colleagues what the important problems of their field were, and then why they were not working on them. The question is uncomfortable because most of us do not choose our problems. We absorb them from a supervisor, a famous group or the paper everyone is discussing.
 
 An absorbed problem comes without its reasoning. You know that others find it important, but not why, and not what would make them drop it. On a fashionable problem you also compete with many people who started earlier.
 

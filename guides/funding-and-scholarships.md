@@ -18,13 +18,26 @@ A PhD is a job. You should be paid for it, through a salary, a stipend or a scho
 
 The details of each programme change from year to year, so always read the official page before applying.
 
-**Europe** - **Marie Skłodowska-Curie Actions (MSCA) doctoral networks**: funded PhD positions in European training networks, open to all nationalities, advertised on EURAXESS. They usually require mobility: you must not have lived in the host country for long in the recent past. - **DAAD scholarships** for doctoral studies in Germany: monthly stipend, insurance and often a language course, for individual projects or structured programmes. The DAAD website lists the programmes and current deadlines. - **France**: doctoral contracts (three-year salaried contracts, with competitions organized by doctoral schools, often in spring), CIFRE contracts with a company, and scholarships for international students such as France Excellence Eiffel. Topics are published on ADUM and on doctoral school pages.
+**Europe**
 
-**Canada** - Most PhD students are funded by a combination of the supervisor's grants, teaching assistantships and university awards. Ask about the minimum funding package when you are admitted. - The federal **Canada Graduate Research Scholarship – Doctoral (CGRS-D)** replaced the Vanier scholarships and the former doctoral scholarships of the three federal research councils. Eligibility rules for international students depend on the council and the year, so read the official page. - **Mitacs Globalink Research Internships** bring senior undergraduate students from partner countries to Canadian universities for a 12-week research project. Former interns can apply for a Globalink Graduate Fellowship if they return for graduate studies.
+- **Marie Skłodowska-Curie Actions (MSCA) doctoral networks**: funded PhD positions in European training networks, open to all nationalities, advertised on EURAXESS. They usually require mobility: you must not have lived in the host country for long in the recent past.
+- **DAAD scholarships** for doctoral studies in Germany: monthly stipend, insurance and often a language course, for individual projects or structured programmes. The DAAD website lists the programmes and current deadlines.
+- **France**: doctoral contracts (three-year salaried contracts, with competitions organized by doctoral schools, often in spring), CIFRE contracts with a company, and scholarships for international students such as France Excellence Eiffel. Topics are published on ADUM and on doctoral school pages.
 
-**United States** - Admission to a PhD programme in the sciences usually comes with full funding (tuition waiver and stipend) for several years, through assistantships and fellowships. - External fellowships (for example from national agencies or foundations) are often restricted to citizens or residents. Check before preparing an application.
+**Canada**
 
-**Your own country** Many governments and foundations fund PhDs abroad for their citizens, sometimes with a commitment to return. Ask your university's international office and your ministry of higher education.
+- Most PhD students are funded by a combination of the supervisor's grants, teaching assistantships and university awards. Ask about the minimum funding package when you are admitted.
+- The federal **Canada Graduate Research Scholarship – Doctoral (CGRS-D)** replaced the Vanier scholarships and the former doctoral scholarships of the three federal research councils. Eligibility rules for international students depend on the council and the year, so read the official page.
+- **Mitacs Globalink Research Internships** bring senior undergraduate students from partner countries to Canadian universities for a 12-week research project. Former interns can apply for a Globalink Graduate Fellowship if they return for graduate studies.
+
+**United States**
+
+- Admission to a PhD programme in the sciences usually comes with full funding (tuition waiver and stipend) for several years, through assistantships and fellowships.
+- External fellowships (for example from national agencies or foundations) are often restricted to citizens or residents. Check before preparing an application.
+
+**Your own country**
+
+Many governments and foundations fund PhDs abroad for their citizens, sometimes with a commitment to return. Ask your university's international office and your ministry of higher education.
 
 ## Where to search {#where-to-search}
 
