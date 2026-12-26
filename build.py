@@ -152,6 +152,60 @@ def leaf_svg(cls, n, colours=None):
             f'{lines}<path d="M-150 0H-118"/></g></svg>')
 
 
+# ---------- languages ----------
+class Language:
+    """The words of one language, from lang/<code>.yml. English is the text of the site itself."""
+    def __init__(self, code="en"):
+        self.code, self.data = code, {}
+        if code != "en":
+            self.data = self.clean(yaml.safe_load((ROOT / "lang" / f"{code}.yml").read_text(encoding="utf-8")))
+        self.name, self.folder = self.data.get("name", "English"), "" if code == "en" else code + "/"
+
+    def clean(self, x):
+        if isinstance(x, dict):
+            return {k: self.clean(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [self.clean(v) for v in x]
+        return self.space(x) if isinstance(x, str) else x
+
+    def space(self, x):
+        """French puts a space that does not break before : ; ! ? and inside the quotation marks."""
+        return re.sub("« ", "«\u00a0", re.sub(r" (?=[:;!?»](?:\s|[*.,]|$))", "\u00a0", x.replace("'", "’"))) if self.code == "fr" else x
+
+    def __call__(self, text):
+        if self.code == "en":
+            return ENGLISH.get(text, text)
+        return self.data["words"].get(text, text)
+
+    def pair(self, kind, key, default):
+        return self.data.get(kind, {}).get(key, default)
+
+    def file(self, *parts):
+        p = ROOT / "lang" / self.code / Path(*parts)
+        return p if self.code != "en" and p.exists() else None
+
+    def day(self, d):
+        if self.code == "fr":
+            months = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+            return f"{d.day}{'er' if d.day == 1 else ''} {months[d.month - 1]} {d.year}"
+        return f"{d.day} {d.strftime('%B %Y')}"
+
+    def guides(self, n):
+        return f"{n} guide{'' if n == 1 or (self.code == 'fr' and n == 0) else 's'}"
+
+
+ENGLISH = {
+    "title:": ":",
+    "Writing ": "Writing",
+    "up": "Spheres are the symplectic leaves of <i>so</i>(3)*. The light follows a free rigid body turning in space.",
+    "zero": "Cylinders are the leaves of <i>e</i>(2)*, the dual of the motions of the plane.",
+    "down": "Hyperboloids and cones are made of the leaves of <i>sl</i>(2,<b>R</b>)*.",
+    "no guide": "No guide has these words. Try a single word, such as journal.",
+}
+L = Language()  # the language of the page that is being written
+LANGUAGES = [L] + [Language(p.stem) for k in ("fr",) for p in [ROOT / "lang" / f"{k}.yml"] if p.exists()]
+
+
 # ---------- pages ----------
 NAV = [("guides/", "Guides"), ("writing/", "Writing"), ("software/", "Software"), ("podcast/", "Podcast"), ("gallery/", "Gallery")]
 KATEX = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">\n'
@@ -161,7 +215,7 @@ KATEX = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Ka
 
 
 def day(d):
-    return f"{d.day} {d.strftime('%B %Y')}"
+    return L.day(d)
 
 
 SEASON_NAMES = {"winter": "Winter", "spring": "Spring", "summer": "Summer", "autumn": "Autumn"}
@@ -178,7 +232,14 @@ def stamp(m):
 class Site:
     def __init__(self, out):
         self.out, self.cfg = out, yaml.safe_load((ROOT / "site.yml").read_text(encoding="utf-8"))
-        self.paths = []
+        self.paths, self.written = [], set()
+
+    def speak(self, language):
+        """From here on, the pages are written in this language."""
+        global L
+        L = language
+        base = yaml.safe_load((ROOT / "site.yml").read_text(encoding="utf-8"))
+        self.cfg = {**base, **language.data.get("site", {})}
 
     def person(self):
         c = self.cfg
@@ -186,23 +247,28 @@ class Site:
 
     def page(self, path, title, body, active="", description="", math_=False, image="", lang="en", hero="", shape=1, lead="", data=None, crumbs=(), changed=None, narrow=False):
         """Writes one page. hero replaces the band with the title, shape is the family of leaves drawn in the band."""
+        c, here, path = self.cfg, path, L.folder + path
         up = "../" * path.count("/") or "./"
-        c = self.cfg
         if path == "404.html":  # served at any address
             up = c["url"]
-        full = f'{title} | {c["title"]}' if title else f'{c["title"]}: {c["tagline"]}'
+        home = up + L.folder
+        if L.folder:  # the styles, scripts and pictures are shared by all the languages
+            body, hero = (re.sub(r'((?:src|href)=")((?:\.\./)*)(?=(?:static|photos|guides/diagrams|writing/files|podcast/audio)/)', r"\1../\2", x) for x in (body, hero))
+        langs = "".join(f'<a href="{up}{k.folder}{here.replace("index.html", "")}" lang="{k.code}" hreflang="{k.code}" data-lang="{k.code}"{' aria-current="true"' if k is L else ""}>{k.name}</a>' for k in LANGUAGES)
+        alternates = "".join(f'<link rel="alternate" hreflang="{k.code}" href="{c["url"]}{k.folder}{here.replace("index.html", "")}">\n' for k in LANGUAGES) + f'<link rel="alternate" hreflang="x-default" href="{c["url"]}{here.replace("index.html", "")}">'
+        full = f'{title} | {c["title"]}' if title else f'{c["title"]}{L("title:")} {c["tagline"]}'
         address = c["url"] + path.replace("index.html", "")
         text = description or c["description"]
-        nav = "".join(f'<a href="{up}{h}"{' aria-current="page"' if h == active else ""}>{t}</a>' for h, t in NAV)
+        nav = "".join(f'<a href="{home}{h}"{' aria-current="page"' if h == active else ""}>{L(t)}</a>' for h, t in NAV)
         image = c["url"] + (image or "static/card.jpg")
-        graph = [{"@type": "WebSite", "@id": c["url"] + "#site", "name": c["title"], "url": c["url"], "description": c["description"], "inLanguage": "en", "author": self.person()}]
+        graph = [{"@type": "WebSite", "@id": c["url"] + "#site", "name": c["title"], "url": c["url"], "description": c["description"], "inLanguage": L.code, "author": self.person()}]
         graph += data or [{"@type": "WebPage", "name": title or c["title"], "url": address, "description": text, "isPartOf": {"@id": c["url"] + "#site"}}]
         if crumbs:
-            graph.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": c["url"] + h} for i, (n, h) in enumerate((*crumbs, (title, path.replace("index.html", ""))))]})
+            graph.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": c["url"] + (h if h.startswith(L.folder) else L.folder + h)} for i, (n, h) in enumerate((*crumbs, (title, path.replace("index.html", ""))))]})
         ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
         band = hero or f'<div class="band"><div class="scene" data-leaves data-side="band" data-e="{shape}" data-orbits="200"></div><div class="wide"><h1>{esc(title)}</h1>{f"<p>{esc(lead)}</p>" if lead else ""}</div></div>'
         doc = f"""<!DOCTYPE html>
-<html lang="{esc(lang)}" data-season="winter">
+<html lang="{esc(lang if L.code == "en" else L.code)}" data-season="winter">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -211,6 +277,7 @@ class Site:
 <meta name="author" content="{esc(c['author'])}">
 <meta name="robots" content="{'noindex' if path == '404.html' else 'index, follow, max-image-preview:large'}">
 <link rel="canonical" href="{address}">
+{alternates if path != "404.html" else ""}
 <meta property="og:type" content="{'article' if crumbs else 'website'}">
 <meta property="og:site_name" content="{esc(c['title'])}">
 <meta property="og:title" content="{esc(title or full)}">
@@ -228,13 +295,13 @@ class Site:
 {KATEX if math_ else ''}<script defer src="{up}static/leaves.js"></script>
 </head>
 <body class="{'home' if hero else 'inner'}">
-<a class="skip" href="#main">Skip to the text</a>
-<header><a class="brand" href="{up}">{leaf_svg('mark', 2)}<span>{esc(c['title'])}</span></a><nav aria-label="Main">{nav}</nav></header>
+<a class="skip" href="#main">{L("Skip to the text")}</a>
+<header><a class="brand" href="{home}">{leaf_svg('mark', 2)}<span lang="en">{esc(c['title'])}</span></a><nav aria-label="{L("Main")}">{nav}</nav><nav class="langs" aria-label="{L("Language")}">{langs}</nav></header>
 {band}
 <main id="main" class="wide{' narrow' if narrow else ''}">
 {body}
 </main>
-<footer><div class="wide"><span>{esc(c['author'])}</span><a href="{c['academic']}">Research page</a><a href="{up}feed.xml">Feed</a><span class="seasons" role="group" aria-label="Colours of the site">{"".join(f'<button data-season-to="{k}">{v}</button>' for k, v in SEASON_NAMES.items())}</span></div></footer>
+<footer><div class="wide"><span>{esc(c['author'])}</span><a href="{c['academic']}">{L("Research page")}</a><a href="{up}feed.xml">{L("Feed")}</a><span class="seasons" role="group" aria-label="{L("Colours of the site")}">{"".join(f'<button data-season-to="{k}">{L(v)}</button>' for k, v in SEASON_NAMES.items())}</span></div></footer>
 </body>
 </html>
 """
@@ -273,50 +340,72 @@ def read_guides():
                     raise ValueError(f"guides/{slug}.md: a line {k}: is missing")
             if meta.get("diagram") and not (ROOT / "guides" / "diagrams" / meta["diagram"]).exists():
                 raise ValueError(f'guides/{slug}.md: there is no image guides/diagrams/{meta["diagram"]}')
+            other = L.file("guides", slug + ".md")
+            if L.code != "en":
+                meta["title"], meta["description"] = L.pair("guides", slug, [meta["title"], meta["description"]])
+                meta["foreign"] = not other
+                text = L.space(other.read_text(encoding="utf-8")) if other else text
+                if other and meta.get("diagram") and (ROOT / "guides" / "diagrams" / L.code / meta["diagram"]).exists():
+                    meta["diagram"] = f'{L.code}/{meta["diagram"]}'
             content, has_math = to_html(text)
             group.append({**meta, "slug": slug, "html": content, "math": has_math, "minutes": max(1, round(len(text.split()) / 220)), "path": path["title"],
                           "heads": re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', content)})
-        out.append({**path, "guides": group})
+        title, words = L.pair("paths", path["title"], [path["title"], path["text"]])
+        out.append({**path, "id": slug_of(path["title"]), "title": title, "text": words, "guides": group})
     lost = set(files) - seen
     if lost:
         raise ValueError(f"guides.yml: add {', '.join(sorted(lost))} to one of the paths")
     return out
 
 
-CHECKER = """<section class="checker" aria-labelledby="ac-h"><h2 id="ac-h">Check your abstract</h2>
+CHECKER = {"en": """<section class="checker" aria-labelledby="ac-h"><h2 id="ac-h">Check your abstract</h2>
 <p>Paste an abstract. The checker applies the rules of this guide: it flags the openings, verbs, symbols and lengths discussed above. It is a first filter, not a referee, and nothing leaves your browser.</p>
 <label for="ac-in">Your abstract</label><textarea id="ac-in" rows="7" placeholder="We prove that ..."></textarea>
-<p><span id="ac-count">0 words</span> <button type="button" id="ac-demo">Try the “before” example</button></p><ul id="ac-out" aria-live="polite"></ul></section>"""
+<p><span id="ac-count">0 words</span> <button type="button" id="ac-demo">Try the “before” example</button></p><ul id="ac-out" aria-live="polite"></ul></section>""", "fr": """<section class="checker" aria-labelledby="ac-h"><h2 id="ac-h">Vérifier votre résumé</h2>
+<p>Collez un résumé rédigé en anglais. L’outil applique les règles de ce guide : il signale les ouvertures, les verbes, les symboles et les longueurs dont il est question plus haut. C’est un premier filtre, pas un rapporteur, et rien ne quitte votre navigateur.</p>
+<label for="ac-in">Votre résumé</label><textarea id="ac-in" rows="7" placeholder="We prove that ..." lang="en"></textarea>
+<p><span id="ac-count">0 mot</span> <button type="button" id="ac-demo">Essayer l’exemple « avant »</button></p><ul id="ac-out" aria-live="polite"></ul></section>"""}
 
 
 def write_guides(site, paths, out):
     c = site.cfg
     total = sum(len(p["guides"]) for p in paths)
-    body = f'<div class="find"><label for="find">Find a guide</label><input id="find" type="search" placeholder="referee, scholarship, abstract" autocomplete="off"><p id="found" role="status"></p></div>'
+    body = f'<div class="find"><label for="find">{L("Find a guide")}</label><input id="find" type="search" placeholder="{L("referee, scholarship, abstract")}" autocomplete="off"><p id="found" role="status" data-many="{"|".join(L.guides(k).replace(str(k), "#") for k in range(3))}" data-none="{L("no guide")}"></p></div>'
     for p in paths:
-        body += (f'<section class="row path" id="{slug_of(p["title"])}"><div class="side"><h2>{esc(p["title"])}</h2><p>{esc(p["text"])}</p></div><ol class="guides">'
+        body += (f'<section class="row path" id="{p["id"]}"><div class="side"><h2>{esc(p["title"])}</h2><p>{esc(p["text"])}</p></div><ol class="guides">'
                  + "".join(f'<li data-words="{esc((g["title"] + " " + g["description"] + " " + " ".join(re.sub("<[^>]+>", "", h) for _, h in g["heads"])).lower())}"><a href="{g["slug"]}/">{esc(g["title"])}</a><p>{esc(g["description"])}</p></li>' for g in p["guides"]) + "</ol></section>")
     flat = [g for p in paths for g in p["guides"]]
     data = [{"@type": "CollectionPage", "name": "Guides for research", "url": c["url"] + "guides/", "description": c["guides_intro"].strip(), "isPartOf": {"@id": c["url"] + "#site"},
              "mainEntity": {"@type": "ItemList", "numberOfItems": total, "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": g["title"], "url": f'{c["url"]}guides/{g["slug"]}/'} for i, g in enumerate(flat)]}}]
-    site.page("guides/index.html", "Guides for research", body + '<script defer src="../static/guides.js"></script>', "guides/", f"{total} practical guides for researchers: reading papers, writing the abstract and the introduction, choosing a journal, peer review, finding a PhD and a postdoc, mental health.",
+    site.page("guides/index.html", L("Guides for research"), body + '<script defer src="../static/guides.js"></script>', "guides/", c["guides_intro"].strip() if L.code != "en" else f"{total} practical guides for researchers: reading papers, writing the abstract and the introduction, choosing a journal, peer review, finding a PhD and a postdoc, mental health.",
               lead=c["guides_intro"].strip(), data=data, shape=1)
-    if (ROOT / "guides" / "diagrams").exists():
+    if (ROOT / "guides" / "diagrams").exists() and L.code == "en":
         shutil.copytree(ROOT / "guides" / "diagrams", out / "guides" / "diagrams", ignore=shutil.ignore_patterns("*.md"))
     for p in paths:
         for i, g in enumerate(p["guides"]):
-            content = g["html"].replace("<p>ABSTRACTCHECKER</p>", CHECKER)
+            content = g["html"].replace("<p>ABSTRACTCHECKER</p>", CHECKER.get(L.code, CHECKER["en"]))
             toc = "".join(f'<li><a href="#{k}">{h}</a></li>' for k, h in g["heads"])
             step = "".join(f'<li{" class=here" if q is g else ""}><a href="../{q["slug"]}/">{esc(q["title"])}</a></li>' for q in p["guides"])
-            figure = f'<figure><img src="../diagrams/{g["diagram"]}" alt="Diagram of the guide: {esc(g["title"])}" loading="lazy"></figure>' if g.get("diagram") else ""
+            figure = f'<figure><img src="../../guides/diagrams/{g["diagram"]}" alt="{L("Diagram of the guide:")} {esc(g["title"])}" loading="lazy"></figure>' if g.get("diagram") else ""
+            note = f'<p class="untranslated">{L("untranslated")}</p>' if g.get("foreign") else ""
             after = p["guides"][i + 1] if i + 1 < len(p["guides"]) else None
-            body = (f'<div class="reading"><aside><nav aria-label="On this page"><h2>On this page</h2><ol>{toc}</ol></nav></aside>'
-                    f'<article class="text" data-guide="{g["slug"]}">{figure}{content}</article></div>'
+            body = (f'<div class="reading"><aside><nav aria-label="{L("On this page")}"><h2>{L("On this page")}</h2><ol>{toc}</ol></nav></aside>'
+                    f'<article class="text" data-guide="{g["slug"]}">{note}<div{' lang="en"' if g.get("foreign") else ""}>{figure}{content}</div></article></div>'
                     f'<section class="row next"><div class="side"><h2>{esc(p["title"])}</h2><p>{esc(p["text"])}</p></div><ol class="steps">{step}</ol></section>')
-            data = [{"@type": "Article", "headline": g["title"], "description": g["description"], "url": f'{c["url"]}guides/{g["slug"]}/', "inLanguage": "en", "author": site.person(), "articleSection": p["title"],
+            data = [{"@type": "Article", "headline": g["title"], "description": g["description"], "url": f'{c["url"]}guides/{g["slug"]}/', "inLanguage": L.code, "author": site.person(), "articleSection": p["title"],
                      "image": c["url"] + "static/card.jpg", "isPartOf": {"@id": c["url"] + "#site"}}]
-            site.page(f'guides/{g["slug"]}/index.html', g["title"], body + '<script defer src="../../static/guides.js"></script>', "guides/", g["description"], g["math"], lead=g["description"], data=data, crumbs=(("Guides", "guides/"),), shape=[1, 0, -1][i % 3])
+            site.page(f'guides/{g["slug"]}/index.html', g["title"], body + '<script defer src="../../static/guides.js"></script>', "guides/", g["description"], g["math"], lead=g["description"], data=data, crumbs=((L("Guides"), "guides/"),), shape=[1, 0, -1][i % 3])
     return total
+
+
+def translated(p):
+    """A text of the page Writing in the language of the moment, or the English one when there is no translation."""
+    other = L.file("posts", p["slug"] + ".md")
+    if not other:
+        return p
+    meta, text = front_matter(other)
+    content, has_math = to_html(L.space(text))
+    return {**p, "title": L.space(meta["title"]), "description": L.space(meta.get("description", "")), "html": content, "math": has_math, "lang": L.code}
 
 
 def post_list(posts, up):
@@ -327,7 +416,7 @@ def post_list(posts, up):
 
 def tool_card(t, up):
     first = t.get("open") or t["code"]
-    links = (f'<a href="{t["open"]}">Open</a> ' if t.get("open") else "") + f'<a href="{t["code"]}">Code</a>'
+    links = (f'<a href="{t["open"]}">{L("Open")}</a> ' if t.get("open") else "") + f'<a href="{t["code"]}">{L("Code")}</a>'
     return (f'<article><a class="shot" href="{first}"><img src="{up}static/tools/{t["image"]}" alt="{esc(t["name"])}, screenshot" width="960" height="600" loading="lazy"></a>'
             f'<h3 id="{slug_of(t["name"])}">{esc(t["name"])}</h3><p>{esc(t["text"])}</p><p class="links">{links}</p></article>')
 
@@ -391,76 +480,85 @@ def build(out):
             (out / "writing" / "files").mkdir(parents=True, exist_ok=True)
             shutil.copy(p, out / "writing" / "files" / p.name)
 
-    paths = read_guides()
-    count = sum(len(p["guides"]) for p in paths)
+    texts, programs = posts, tools
+    for language in LANGUAGES:
+        site.speak(language)
+        c = site.cfg
+        posts = [translated(p) for p in texts]
+        tools = [{**t, "text": language.pair("tools", t["name"], t["text"])} for t in programs]
+        paths = read_guides()
+        count = sum(len(p["guides"]) for p in paths)
 
-    # home
-    hero = f"""<div class="hero"><div class="scene" id="hero" data-leaves data-e="1"></div>{figure("chalk")}
-<div class="wide"><div class="name"><h1>{esc(c['title'])}</h1><p>{esc(c['intro'].strip())}</p></div>
-<div class="controls"><div id="shape-words" aria-live="polite"><p data-k="up">Spheres are the symplectic leaves of <i>so</i>(3)*. The light follows a free rigid body turning in space.</p><p data-k="zero" hidden>Cylinders are the leaves of <i>e</i>(2)*, the dual of the motions of the plane.</p><p data-k="down" hidden>Hyperboloids and cones are made of the leaves of <i>sl</i>(2,<b>R</b>)*.</p></div>
-<input id="shape" type="range" min="-1" max="1" step="0.01" value="1" aria-label="Value of epsilon in the bracket">
-<div class="stops"><button data-e-to="-1">Hyperboloids</button><button data-e-to="0">Cylinders</button><button data-e-to="1">Spheres</button><button id="pause">Pause</button></div>
-<p class="formula">{{<i>x</i>, <i>y</i>}} = <i>εz</i>, &ensp;{{<i>y</i>, <i>z</i>}} = <i>x</i>, &ensp;{{<i>z</i>, <i>x</i>}} = <i>y</i></p></div></div></div>"""
-    row = lambda name, link, text, content: f'<section class="row row-{name.lower()}"><div class="side"><h2><a href="{link}">{name}</a></h2>{f"<p>{esc(text)}</p>" if text else ""}{beside.get(name, "")}</div>{content}{edge.get(name, "")}</section>'
-    beside = {k: '<div class="drawn">' + "".join(map(figure, v)) + "</div>" for k, v in {"Guides": ["stacks"], "Writing": ["sphere", "lam"], "Software": ["quiver"]}.items()}
-    edge = {"Writing": '<div class="edge">' + "".join(map(figure, ["torus", "irr", "spheres", "Xa"])) + "</div>"}
-    body = figure("foliation").replace("<svg ", '<svg preserveAspectRatio="none" ')
-    if paths:
-        body += row("Guides", "guides/", c["guides_intro"].strip(), '<ul class="paths">' + "".join(f'<li><a href="guides/#{slug_of(p["title"])}">{esc(p["title"])}</a><span>{len(p["guides"])} guides</span></li>' for p in paths) + "</ul>")
-    if posts:
-        body += row("Writing", "writing/", "", post_list(posts[:4], ""))
-    body += row("Software", "software/", "Free programs for mathematicians.", '<ul class="tools">' + "".join(
-        f'<li><a href="{t.get("open") or t["code"]}">{esc(t["name"])}</a><p>{esc(t["text"])}</p></li>' for t in tools) + "</ul>")
-    body += row("Podcast", "podcast/", "", "<div>" + ("".join(f'<p><a href="podcast/#{e["slug"]}">{esc(e["title"])}</a> {esc(e.get("description", ""))}</p>' for e in episodes[:2]) or f'<p>{esc(c["podcast_soon"].strip())}</p>') + "</div>")
-    body += row("Gallery", "gallery/", "", photo_grid(photos[:6], "") if photos else "")
-    if photos:
-        body += '<script src="static/gallery.js"></script>'
-    site.page("index.html", "", body, hero=hero, data=[{"@type": "Blog", "name": c["title"], "url": c["url"], "description": c["description"], "author": site.person(), "inLanguage": "en"}])
+        # home
+        hero = f"""<div class="hero"><div class="scene" id="hero" data-leaves data-e="1"></div>{figure("chalk")}
+    <div class="wide"><div class="name"><h1 lang="en">{esc(c['title'])}</h1><p>{esc(c['intro'].strip())}</p></div>
+    <div class="controls"><div id="shape-words" aria-live="polite"><p data-k="up">{L("up")}</p><p data-k="zero" hidden>{L("zero")}</p><p data-k="down" hidden>{L("down")}</p></div>
+    <input id="shape" type="range" min="-1" max="1" step="0.01" value="1" aria-label="{L("Value of epsilon in the bracket")}">
+    <div class="stops"><button data-e-to="-1">{L("Hyperboloids")}</button><button data-e-to="0">{L("Cylinders")}</button><button data-e-to="1">{L("Spheres")}</button><button id="pause" data-play="{L("Play")}">{L("Pause")}</button></div>
+    <p class="formula">{{<i>x</i>, <i>y</i>}} = <i>εz</i>, &ensp;{{<i>y</i>, <i>z</i>}} = <i>x</i>, &ensp;{{<i>z</i>, <i>x</i>}} = <i>y</i></p></div></div></div>"""
+        row = lambda name, link, text, content: f'<section class="row row-{name.lower()}"><div class="side"><h2><a href="{link}">{L(name)}</a></h2>{f"<p>{esc(text)}</p>" if text else ""}{beside.get(name, "")}</div>{content}{edge.get(name, "")}</section>'
+        beside = {k: '<div class="drawn">' + "".join(map(figure, v)) + "</div>" for k, v in {"Guides": ["stacks"], "Writing": ["sphere", "lam"], "Software": ["quiver"]}.items()}
+        edge = {"Writing": '<div class="edge">' + "".join(map(figure, ["torus", "irr", "spheres", "Xa"])) + "</div>"}
+        body = figure("foliation").replace("<svg ", '<svg preserveAspectRatio="none" ')
+        if paths:
+            body += row("Guides", "guides/", c["guides_intro"].strip(), '<ul class="paths">' + "".join(f'<li><a href="guides/#{p["id"]}">{esc(p["title"])}</a><span>{L.guides(len(p["guides"]))}</span></li>' for p in paths) + "</ul>")
+        if posts:
+            body += row("Writing", "writing/", "", post_list(posts[:4], ""))
+        body += row("Software", "software/", L("Free programs for mathematicians."), '<ul class="tools">' + "".join(
+            f'<li><a href="{t.get("open") or t["code"]}">{esc(t["name"])}</a><p>{esc(t["text"])}</p></li>' for t in tools) + "</ul>")
+        body += row("Podcast", "podcast/", "", "<div>" + ("".join(f'<p><a href="podcast/#{e["slug"]}">{esc(e["title"])}</a> {esc(e.get("description", ""))}</p>' for e in episodes[:2]) or f'<p>{esc(c["podcast_soon"].strip())}</p>') + "</div>")
+        body += row("Gallery", "gallery/", "", photo_grid(photos[:6], "") if photos else "")
+        if photos:
+            body += '<script src="static/gallery.js"></script>'
+        site.page("index.html", "", body, hero=hero, data=[{"@type": "Blog", "name": c["title"], "url": c["url"], "description": c["description"], "author": site.person(), "inLanguage": L.code}])
 
-    if paths:
-        write_guides(site, paths, out)
+        if paths:
+            write_guides(site, paths, out)
 
-    # writing
-    topics = sorted({p["topic"] for p in posts if p.get("topic")})
-    body = ("".join(f'<section class="row"><div class="side"><h2>{esc(t)}</h2></div>' + post_list([p for p in posts if p.get("topic") == t], "../") + "</section>" for t in topics)
-            + (post_list([p for p in posts if not p.get("topic")], "../") if any(not p.get("topic") for p in posts) else "")
-            if posts else f'<p>{esc(c["writing_soon"].strip())} Meanwhile, there are <a href="../guides/">{count} guides for research</a>.</p>')
-    site.page("writing/index.html", "Writing", body, "writing/", f'Texts by {c["author"]} on mathematics, research and other subjects.', shape=0)
-    for p in posts:
-        text = re.sub(r'(src|href)="(?!https?:|/|#|mailto:|\.)([^"]+)"', r'\1="../files/\2"', p["html"])
-        body = f'<article class="text alone"><p class="meta">{day(p["date"])}, {p["minutes_read"]} min</p>{text}</article>'
-        data = [{"@type": "BlogPosting", "headline": p["title"], "description": p.get("description", ""), "url": f'{c["url"]}writing/{p["slug"]}/', "datePublished": p["date"].isoformat(), "inLanguage": p.get("lang", "en"), "author": site.person(), "isPartOf": {"@id": c["url"] + "#site"}}]
-        site.page(f'writing/{p["slug"]}/index.html', p["title"], body, "writing/", p.get("description", ""), p["math"], lang=p.get("lang", "en"), lead=p.get("description", ""), data=data, crumbs=(("Writing", "writing/"),), changed=p["date"], shape=0)
+        # writing
+        topics = sorted({p["topic"] for p in posts if p.get("topic")})
+        body = ("".join(f'<section class="row"><div class="side"><h2>{esc(t)}</h2></div>' + post_list([p for p in posts if p.get("topic") == t], "../") + "</section>" for t in topics)
+                + (post_list([p for p in posts if not p.get("topic")], "../") if any(not p.get("topic") for p in posts) else "")
+                if posts else f'<p>{esc(c["writing_soon"].strip())} Meanwhile, there are <a href="../guides/">{count} guides for research</a>.</p>')
+        site.page("writing/index.html", L("Writing"), body, "writing/", f'Texts by {c["author"]} on mathematics, research and other subjects.', shape=0)
+        for p in posts:
+            text = re.sub(r'(src|href)="(?!https?:|/|#|mailto:|\.)([^"]+)"', r'\1="../files/\2"', p["html"])
+            body = f'<article class="text alone"><p class="meta">{day(p["date"])}, {p["minutes_read"]} min</p>{text}</article>'
+            data = [{"@type": "BlogPosting", "headline": p["title"], "description": p.get("description", ""), "url": f'{c["url"]}writing/{p["slug"]}/', "datePublished": p["date"].isoformat(), "inLanguage": p.get("lang", "en"), "author": site.person(), "isPartOf": {"@id": c["url"] + "#site"}}]
+            site.page(f'writing/{p["slug"]}/index.html', p["title"], body, "writing/", p.get("description", ""), p["math"], lang=p.get("lang", "en"), lead=p.get("description", ""), data=data, crumbs=((L("Writing"), "writing/"),), changed=p["date"], shape=0)
 
-    # software
-    groups = list(dict.fromkeys(t["group"] for t in tools))
-    body = "".join(f'<section class="row"><div class="side"><h2>{esc(g)}</h2></div><div class="cards">' + "".join(tool_card(t, "../") for t in tools if t["group"] == g) + "</div></section>" for g in groups)
-    data = [{"@type": "SoftwareApplication", "name": t["name"], "description": t["text"], "url": t.get("open") or t["code"], "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": True,
-             "offers": {"@type": "Offer", "price": 0, "priceCurrency": "CAD"}, "author": site.person(), "image": f'{c["url"]}static/tools/{t["image"]}'} for t in tools]
-    site.page("software/index.html", "Software", body, "software/", "Free programs for mathematicians: " + ", ".join(t["name"] for t in tools) + ". Draw TikZ figures, read arXiv papers, write in LaTeX and organize research.",
-              image="static/tools/" + tools[0]["image"], lead="Free programs for mathematicians that I have developed and continue to develop.", data=data, shape=-1)
+        # software
+        groups = list(dict.fromkeys(t["group"] for t in tools))
+        body = "".join(f'<section class="row"><div class="side"><h2>{esc(L("Writing " if g == "Writing" else g))}</h2></div><div class="cards">' + "".join(tool_card(t, "../") for t in tools if t["group"] == g) + "</div></section>" for g in groups)
+        data = [{"@type": "SoftwareApplication", "name": t["name"], "description": t["text"], "url": t.get("open") or t["code"], "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": True,
+                 "offers": {"@type": "Offer", "price": 0, "priceCurrency": "CAD"}, "author": site.person(), "image": f'{c["url"]}static/tools/{t["image"]}'} for t in tools]
+        site.page("software/index.html", L("Software"), body, "software/", L("Free programs for mathematicians: #. Draw TikZ figures, read arXiv papers, write in LaTeX and organize research.").replace("#", ", ".join(t["name"] for t in tools)),
+                  image="static/tools/" + tools[0]["image"], lead=L("Free programs for mathematicians that I have developed and continue to develop."), data=data, shape=-1)
 
-    # podcast
-    body = ""
-    if episodes:
-        body += '<p><a href="feed.xml">Podcast feed</a>, to follow the podcast in any application.</p>' + "".join(
-            f'<article class="episode" id="{e["slug"]}"><h2>{esc(e["title"])}</h2><p class="meta">{day(e["date"])}{", " + str(e["minutes"]) + " min" if e.get("minutes") else ""}</p>'
-            f'<audio controls preload="none" src="{esc(e["audio"])}"></audio>{e["html"]}</article>' for e in episodes)
-        (out / "podcast").mkdir(exist_ok=True)
-        (out / "podcast" / "feed.xml").write_text(podcast_feed(site, episodes), encoding="utf-8")
-    else:
-        body += f'<p>{esc(c["podcast_soon"].strip())}</p>'
-    site.page("podcast/index.html", "Podcast", body, "podcast/", f'The podcast of {c["author"]}.', math_=any(e["math"] for e in episodes), shape=1)
+        # podcast
+        body = ""
+        if episodes:
+            body += f'<p><a href="{"../" if L.code != "en" else ""}../podcast/feed.xml">{L("Podcast feed")}</a>{L(", to follow the podcast in any application.")}</p>' + "".join(
+                f'<article class="episode" id="{e["slug"]}"><h2>{esc(e["title"])}</h2><p class="meta">{day(e["date"])}{", " + str(e["minutes"]) + " min" if e.get("minutes") else ""}</p>'
+                f'<audio controls preload="none" src="{esc(e["audio"])}"></audio>{e["html"]}</article>' for e in episodes)
+            if L.code == "en":
+                (out / "podcast").mkdir(exist_ok=True)
+                (out / "podcast" / "feed.xml").write_text(podcast_feed(site, episodes), encoding="utf-8")
+        else:
+            body += f'<p>{esc(c["podcast_soon"].strip())}</p>'
+        site.page("podcast/index.html", L("Podcast"), body, "podcast/", f'The podcast of {c["author"]}.', math_=any(e["math"] for e in episodes), shape=1)
 
-    # gallery
-    seasons = [s for s in SEASONS if any(q["season"] == s for q in photos)]
-    body = ""
-    if photos:
-        if len(seasons) > 1:
-            body += '<div class="filter" role="group" aria-label="Season"><button data-s="" aria-pressed="true">All</button>' + "".join(f'<button data-s="{s}" aria-pressed="false">{s.capitalize()}</button>' for s in seasons) + "</div>"
-        body += photo_grid(photos, "../") + '<script src="../static/gallery.js"></script>'
-    site.page("gallery/index.html", "Gallery", body, "gallery/", f'Photographs of Sherbrooke in every season, by {c["author"]}.', image=f"photos/{photos[0]['name']}-large.jpg" if photos else "", shape=0)
+        # gallery
+        seasons = [s for s in SEASONS if any(q["season"] == s for q in photos)]
+        body = ""
+        if photos:
+            if len(seasons) > 1:
+                body += '<div class="filter" role="group" aria-label="Season"><button data-s="" aria-pressed="true">All</button>' + "".join(f'<button data-s="{s}" aria-pressed="false">{s.capitalize()}</button>' for s in seasons) + "</div>"
+            body += photo_grid(photos, "../") + '<script src="../static/gallery.js"></script>'
+        site.page("gallery/index.html", L("Gallery"), body, "gallery/", f'Photographs of Sherbrooke in every season, by {c["author"]}.', image=f"photos/{photos[0]['name']}-large.jpg" if photos else "", shape=0)
 
+    site.speak(LANGUAGES[0])
+    posts, c = texts, site.cfg
     site.page("404.html", "Page not found", f'<p>The address may have changed. <a href="{c["url"]}">Go to the first page</a> or look in the <a href="{c["url"]}guides/">guides</a>.</p>')
     (out / "feed.xml").write_text(atom(site, posts), encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {c['url']}sitemap.xml\n", encoding="utf-8")

@@ -26,6 +26,17 @@ Open the folder of the season and drop the pictures in:
 
 Each guide is a file of the folder [`guides`](guides), in Markdown. Its first lines give the title, a one-sentence description and the diagram, an image of `guides/diagrams`. A line that starts with `- [ ]` is an item to tick. [`guides.yml`](guides.yml) gives the order of the guides and their paths: a new guide must appear there.
 
+## The French version
+
+The site is written in English, and the folder [`lang`](lang) holds its French version, published under `/fr/`:
+
+- `lang/fr.yml`: the words of the pages, the titles and the descriptions
+- `lang/fr/guides`: the text of each guide, with the same `{#section}` marks as in English
+- `lang/fr/posts`: the texts of the page Writing, with the same file names
+- `guides/diagrams/fr`: the diagrams
+
+A new guide without a French text appears in English on the French site, with a note. When you change an English guide, change the French file too.
+
 ## Add an episode
 
 Put the audio file in [`podcast/audio`](https://github.com/symplectic-leaves/symplectic-leaves.github.io/upload/main/podcast/audio) (up to 25 MB from this page), then create a file in `podcast` from [`podcast/_model.md`](podcast/_model.md). An audio file kept elsewhere works too: write its full address after `audio:`. The feed for podcast applications is `podcast/feed.xml`.
