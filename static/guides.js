@@ -7,13 +7,13 @@
   if (find) {
     var plain = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
     find.addEventListener('input', function () {
-      var words = plain(find.value).split(/\s+/).filter(Boolean), n = 0;
+      var words = plain(find.value).split(/[\s,]+/).filter(Boolean), n = 0;
       $$('.path').forEach(function (p) {
         var any = false;
         $$('li', p).forEach(function (li) { var t = plain(li.dataset.words), ok = words.every(function (w) { return t.indexOf(w) > -1; }); li.hidden = !ok; if (ok) { any = true; n++; } });
         p.hidden = !any;
       });
-      $('#found').textContent = !words.length ? '' : n ? n + (n === 1 ? ' guide' : ' guides') : 'No guide has these words. Try a single word, such as journal.';
+      $('#found').textContent = !words.length ? '' : n ? $('#found').dataset.many.split('|')[Math.min(n, 2)].replace('#', n) : $('#found').dataset.none;
     });
   }
 
@@ -41,32 +41,72 @@
     var WEAK = ['compute', 'computes', 'computed', 'deduce', 'deduces', 'give', 'gives', 'study', 'studies', 'studied', 'discuss', 'discusses', 'consider', 'considers', 'investigate', 'investigates', 'present', 'presents', 'describe', 'describes'];
     var HYPE = ['novel', 'powerful', 'elegant', 'groundbreaking', 'remarkable', 'for the first time', 'first time'];
     var UNDER = ['a tool', 'a key step', 'key step', 'technical lemma', 'a special case of', 'special case of'];
+    var SAY = {
+      en: {
+        words: function (n) { return n + (n === 1 ? ' word' : ' words'); },
+        opens: 'Opens with “#”. Start with the result instead: “We prove that…”.',
+        study: 'Opens with “#”. Say what you prove, construct or determine.',
+        result: 'The first sentence starts with a result.',
+        noresult: 'The first sentence does not start with “We + a result verb”. Check that it states the main result.',
+        weak: 'Weak verbs: <b>#</b>. Prefer prove, construct, classify, characterize, determine, establish.',
+        noweak: 'No weak verbs from the guide’s list.',
+        symbols: 'Symbols or formulas found. Describe the objects in words.',
+        nosymbols: 'No symbols or formulas.',
+        citation: 'Looks like a citation. An abstract usually has none.',
+        under: 'Undersells a result: “#”. If it is new, say what it is.',
+        hype: 'Oversells: “#”. Let the result speak.',
+        vague: '“Some …” or “certain …” hides the result. Name it.',
+        list: 'Several paragraphs or a list. An abstract is one paragraph of prose.',
+        short: 'Short (# words). Make sure every main contribution appears.',
+        long: 'Long (# words). Most abstracts run 80 to 150 words. Check the journal limit.',
+        length: 'Length # words, within the usual range.'
+      },
+      fr: {
+        words: function (n) { return n + (n < 2 ? ' mot' : ' mots'); },
+        opens: 'Commence par « # ». Partez plutôt du résultat : « We prove that… ».',
+        study: 'Commence par « # ». Dites ce que vous démontrez, construisez ou déterminez.',
+        result: 'La première phrase commence par un résultat.',
+        noresult: 'La première phrase ne commence pas par « We » suivi d’un verbe de résultat. Vérifiez qu’elle énonce le résultat principal.',
+        weak: 'Verbes faibles : <b>#</b>. Préférez prove, construct, classify, characterize, determine, establish.',
+        noweak: 'Aucun verbe faible de la liste du guide.',
+        symbols: 'Le texte contient des symboles ou des formules. Décrivez les objets avec des mots.',
+        nosymbols: 'Ni symboles ni formules.',
+        citation: 'Cela ressemble à une citation. Un résumé n’en contient en général pas.',
+        under: 'Présente un résultat en dessous de sa valeur : « # ». S’il est nouveau, dites ce qu’il est.',
+        hype: 'En dit trop : « # ». Laissez parler le résultat.',
+        vague: '« Some … » ou « certain … » cache le résultat. Nommez-le.',
+        list: 'Plusieurs paragraphes ou une liste. Un résumé est un seul paragraphe de prose.',
+        short: 'Court (# mots). Vérifiez que toutes les contributions principales y sont.',
+        long: 'Long (# mots). La plupart des résumés font 80 à 150 mots. Vérifiez la limite de la revue.',
+        length: 'Longueur de # mots, dans la moyenne.'
+      }
+    }, say = SAY[document.documentElement.lang] || SAY.en;
     function run() {
       var t = ta.value.trim(), items = [];
       var words = t ? t.split(/\s+/).length : 0;
-      cnt.textContent = words + (words === 1 ? ' word' : ' words');
+      cnt.textContent = say.words(words);
       if (!t) { out.innerHTML = ''; return; }
       var low = t.toLowerCase(), first = low.split(/(?<=[.!?])\s+/)[0] || '';
-      function add(ok, msg) { items.push('<li class="' + (ok ? 'ok' : 'warn') + '">' + msg + '</li>'); }
-      if (/^(in this (paper|article|note|work)|this (paper|article|note))/.test(low)) add(false, 'Opens with “' + esc(t.split(/[,.]/)[0]) + '”. Start with the result instead: “We prove that…”.');
-      else if (/^we (study|consider|investigate|discuss|look at)/.test(low)) add(false, 'Opens with “' + esc(t.split(/\s+/).slice(0, 2).join(' ')) + '”. Say what you prove, construct or determine.');
-      else if (/^we (prove|show|construct|classify|characteri[sz]e|determine|establish|introduce|extend|obtain)/.test(low)) add(true, 'The first sentence starts with a result.');
-      else add(false, 'The first sentence does not start with “We + a result verb”. Check that it states the main result.');
+      function add(ok, key, what) { items.push('<li class="' + (ok ? 'ok' : 'warn') + '">' + say[key].replace('#', function () { return esc(what); }) + '</li>'); }
+      if (/^(in this (paper|article|note|work)|this (paper|article|note))/.test(low)) add(false, 'opens', t.split(/[,.]/)[0]);
+      else if (/^we (study|consider|investigate|discuss|look at)/.test(low)) add(false, 'study', t.split(/\s+/).slice(0, 2).join(' '));
+      else if (/^we (prove|show|construct|classify|characteri[sz]e|determine|establish|introduce|extend|obtain)/.test(low)) add(true, 'result');
+      else add(false, 'noresult');
       var weak = WEAK.filter(function (w) { return new RegExp('\\b' + w + '\\b', 'i').test(t); });
-      if (weak.length) add(false, 'Weak verbs: <b>' + weak.map(esc).join(', ') + '</b>. Prefer prove, construct, classify, characterize, determine, establish.');
-      else add(true, 'No weak verbs from the guide’s list.');
-      if (/[$\\^_=<>∈⊂→∫∑]/.test(t)) add(false, 'Symbols or formulas found. Describe the objects in words.');
-      else add(true, 'No symbols or formulas.');
-      if (/\[\d+|\(\d{4}\)|et al\./i.test(t)) add(false, 'Looks like a citation. An abstract usually has none.');
+      if (weak.length) add(false, 'weak', weak.join(', '));
+      else add(true, 'noweak');
+      if (/[$\\^_=<>∈⊂→∫∑]/.test(t)) add(false, 'symbols');
+      else add(true, 'nosymbols');
+      if (/\[\d+|\(\d{4}\)|et al\./i.test(t)) add(false, 'citation');
       var under = UNDER.filter(function (w) { return low.indexOf(w) > -1; });
-      if (under.length) add(false, 'Undersells a result: “' + esc(under[0]) + '”. If it is new, say what it is.');
+      if (under.length) add(false, 'under', under[0]);
       var hype = HYPE.filter(function (w) { return low.indexOf(w) > -1; });
-      if (hype.length) add(false, 'Oversells: “' + esc(hype[0]) + '”. Let the result speak.');
-      if (/\bsome (properties|conditions|results|examples)\b|\bcertain\b/i.test(t)) add(false, '“Some …” or “certain …” hides the result. Name it.');
-      if (/\n\s*\n|^\s*[-•*]\s/m.test(ta.value)) add(false, 'Several paragraphs or a list. An abstract is one paragraph of prose.');
-      if (words < 50) add(false, 'Short (' + words + ' words). Make sure every main contribution appears.');
-      else if (words > 200) add(false, 'Long (' + words + ' words). Most abstracts run 80 to 150 words. Check the journal limit.');
-      else add(true, 'Length ' + words + ' words, within the usual range.');
+      if (hype.length) add(false, 'hype', hype[0]);
+      if (/\bsome (properties|conditions|results|examples)\b|\bcertain\b/i.test(t)) add(false, 'vague');
+      if (/\n\s*\n|^\s*[-•*]\s/m.test(ta.value)) add(false, 'list');
+      if (words < 50) add(false, 'short', words);
+      else if (words > 200) add(false, 'long', words);
+      else add(true, 'length', words);
       out.innerHTML = items.join('');
     }
     ta.addEventListener('input', run);

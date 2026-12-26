@@ -109,7 +109,7 @@
   const go = (to, time) => { const from = S.e; let t = 0; if (still.matches || S.paused) { S.e = to; slider.value = to; tell(to); ask(); return; } S.step = (dt) => { t += dt / time; S.e = from + (to - from) * smooth(t); slider.value = S.e; tell(S.e); if (t >= 1) { S.e = to; S.step = null; } }; ask(); };
   slider.addEventListener('input', () => { S.step = null; let e = +slider.value; if (Math.abs(e) < 0.03) e = 0; S.e = e; tell(e); ask(); });
   document.querySelectorAll('[data-e-to]').forEach((b) => b.addEventListener('click', () => go(+b.dataset.eTo, 1.6)));
-  const label = () => { pause.textContent = S.paused ? 'Play' : 'Pause'; }; pause.addEventListener('click', () => { S.paused = !S.paused; label(); ask(); }); label();
+  const stop = pause.textContent, label = () => { pause.textContent = S.paused ? pause.dataset.play : stop; }; pause.addEventListener('click', () => { S.paused = !S.paused; label(); ask(); }); label();
   if (still.matches) { S.e = 1; slider.value = 1; tell(1); } else { S.e = -1; tell(-1); setTimeout(() => { if (!S.step && S.e === -1) go(1, 4.2); }, 900); }
   window.leaves = main.s;
 })();
